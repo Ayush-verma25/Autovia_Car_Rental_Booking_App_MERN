@@ -1,28 +1,57 @@
-import { assets, dummyDashboardData } from "../../assets/assets";
+import { useCallback, useEffect, useState } from "react";
+import { assets } from "../../assets/assets";
 import Title from "../../components/owner/Title";
+import { useAppContext } from "../../context/AppContext";
+import toast from "react-hot-toast";
 
 const Dashboard = () => {
-  const currency = import.meta.env.VITE_CURRENCY;
-  const data = dummyDashboardData;
+  const { axios, isOwner, currency } = useAppContext();
+  const [data, setData] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   const dashboardCards = [
-    { title: "Total Cars", value: data.totalCars, icon: assets.carIconColored },
+    {
+      title: "Total Cars",
+      value: data?.totalCars ?? 0,
+      icon: assets.carIconColored,
+    },
     {
       title: "Total Bookings",
-      value: data.totalBookings,
+      value: data?.totalBookings ?? 0,
       icon: assets.listIconColored,
     },
     {
       title: "Pending",
-      value: data.pendingBookings,
+      value: data?.pendingBookings ?? 0,
       icon: assets.cautionIconColored,
     },
     {
       title: "Confirmed",
-      value: data.completedBookings,
+      value: data?.completedBookings ?? 0,
       icon: assets.listIconColored,
     },
   ];
+
+  const fetchDashboardData = useCallback(async () => {
+    try {
+      const { data } = await axios.get("/api/owner/dashboard");
+      if (data.success) {
+        setData(data.getDashboardData);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [axios]);
+
+  useEffect(() => {
+    if (isOwner) {
+      fetchDashboardData();
+    }
+  }, [fetchDashboardData, isOwner]);
 
   return (
     <div className="px-4 pt-10 md:px-10 flex-1">
@@ -30,6 +59,10 @@ const Dashboard = () => {
         title="Admin Dashboard"
         subTitle="Monitor overall platform performance including total cars, bookings, revenue, and recent activities"
       />
+
+      {isLoading && (
+        <p className="mt-8 text-sm text-gray-500">Loading dashboard data...</p>
+      )}
 
       <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 my-8 max-w-3xl">
         {dashboardCards.map((card, index) => (
@@ -53,9 +86,12 @@ const Dashboard = () => {
         <div className="p-4 md:p-6 border border-borderColor rounded-md max-w-lg w-full">
           <h1 className="text-lg font-medium">Recent Bookings</h1>
           <p className="text-gray-500">Latest customer bookings</p>
-          {data.recentBookings.map((booking) => (
+          {!isLoading && (!data?.recentBookings || data.recentBookings.length === 0) && (
+            <p className="mt-4 text-sm text-gray-500">No recent bookings.</p>
+          )}
+          {data?.recentBookings?.map((booking) => (
             <div
-              key={booking._id}
+              key={booking._id || `${booking.car?._id}-${booking.createdAt}`}
               className="mt-4 flex items-center justify-between"
             >
               <div className="flex items-center gap-2">
@@ -68,10 +104,14 @@ const Dashboard = () => {
                 </div>
                 <div>
                   <p>
-                    {booking.car.brand} {booking.car.model}
+                    {booking.car
+                      ? `${booking.car.brand} ${booking.car.model}`
+                      : "Car unavailable"}
                   </p>
                   <p className="text-sm text-gray-500">
-                    {booking.createdAt.split("T")[0]}
+                    {booking.createdAt
+                      ? new Date(booking.createdAt).toLocaleDateString()
+                      : "-"}
                   </p>
                 </div>
               </div>
@@ -96,7 +136,7 @@ const Dashboard = () => {
           <p className="text-gray-500">Revenue for current Month</p>
           <p className="text-3xl mt-6 font-semibold text-primary">
             {currency}
-            {data.monthlyRevenue}
+            {data?.monthlyRevenue ?? 0}
           </p>
         </div>
       </div>

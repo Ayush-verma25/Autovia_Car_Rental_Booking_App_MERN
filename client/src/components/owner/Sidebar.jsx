@@ -1,56 +1,74 @@
 import React, { useEffect, useRef, useState } from "react";
-import { assets, dummyUserData, ownerMenuLinks } from "../../assets/assets";
+import { assets, ownerMenuLinks } from "../../assets/assets";
 import { NavLink } from "react-router-dom";
+import { useAppContext } from "../../context/AppContext";
+import toast from "react-hot-toast";
 
 const Sidebar = () => {
-  const user = dummyUserData;
+  const { user, axios, fetchUser } = useAppContext();
   const [image, setImage] = useState(null);
-  const [profileImage, setProfileImage] = useState(user?.image);
-  const [previewUrl, setPreviewUrl] = useState(null);
-  const previewImageUrl = useRef(null);
-  const savedImageUrl = useRef(null);
+  const [previewUrl, setPreviewUrl] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
+  const previewUrlRef = useRef("");
 
   useEffect(
     () => () => {
-      if (previewImageUrl.current) {
-        URL.revokeObjectURL(previewImageUrl.current);
-      }
-      if (savedImageUrl.current) {
-        URL.revokeObjectURL(savedImageUrl.current);
+      if (previewUrlRef.current) {
+        URL.revokeObjectURL(previewUrlRef.current);
       }
     },
     [],
   );
 
-  const updateImage = () => {
-    if (!image) return;
-
-    const url = URL.createObjectURL(image);
-    if (savedImageUrl.current) {
-      URL.revokeObjectURL(savedImageUrl.current);
-    }
-    savedImageUrl.current = url;
-    setProfileImage(url);
-    if (previewImageUrl.current) {
-      URL.revokeObjectURL(previewImageUrl.current);
-      previewImageUrl.current = null;
-    }
-    setPreviewUrl(null);
-    setImage(null);
-  };
-
   const handleImageChange = (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
-
     if (!file) return;
-
-    if (previewImageUrl.current) {
-      URL.revokeObjectURL(previewImageUrl.current);
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error("Images must be 4 MB or smaller.");
+      return;
     }
-    previewImageUrl.current = URL.createObjectURL(file);
-    setPreviewUrl(previewImageUrl.current);
+
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+    }
+
+    const nextPreviewUrl = URL.createObjectURL(file);
+    previewUrlRef.current = nextPreviewUrl;
+    setPreviewUrl(nextPreviewUrl);
     setImage(file);
+  };
+
+  const updateImage = async () => {
+    if (!image || isUploading) return;
+
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", image);
+
+      const { data } = await axios.post(
+        "/api/owner/update-image",
+        formData,
+      );
+
+      if (data.success) {
+        await fetchUser();
+        toast.success(data.message);
+        setImage(null);
+        setPreviewUrl("");
+        if (previewUrlRef.current) {
+          URL.revokeObjectURL(previewUrlRef.current);
+          previewUrlRef.current = "";
+        }
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
@@ -68,7 +86,7 @@ const Sidebar = () => {
           <img
             src={
               previewUrl ||
-              profileImage ||
+              user?.image ||
               "https://images.unsplash.com/photo-1633332755192-727a05c4013d?q=80&w=300"
             }
             alt={`${user?.name || "Owner"} profile`}
@@ -84,9 +102,10 @@ const Sidebar = () => {
         <button
           type="button"
           onClick={updateImage}
+          disabled={isUploading}
           className="absolute top-0 right-0 flex p-2 gap-1 bg-primary/10 text-primary cursor-pointer"
         >
-          Save
+          {isUploading ? "Saving" : "Save"}
           <img src={assets.check_icon} width={13} alt="" />
         </button>
       )}

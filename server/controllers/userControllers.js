@@ -1,11 +1,11 @@
 import User from "../models/User.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import Car from "../models/Car.js";
 
 // Generate JWT Token
 const generateToken = (userId) => {
-  const payload = userId;
-  return jwt.sign(payload, process.env.JWT_SECRET);
+  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
 };
 
 // register User
@@ -103,6 +103,17 @@ export const getUserData = async (req, res) => {
   try {
     const { user } = req;
     res.json({ success: true, user });
+  } catch (error) {
+    console.error("User login failed:", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
+// Get All Cars for the Frontend
+export const getCars = async (req, res) => {
+  try {
+    const cars = await Car.find({ isAvailable: true });
+    res.status(200).json({ success: true, cars });
   } catch (error) {
     console.error("User login failed:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
