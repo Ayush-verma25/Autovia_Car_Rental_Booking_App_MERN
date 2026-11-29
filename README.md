@@ -1,238 +1,214 @@
 <div align="center">
 
-# 🚗 Autovia: Car Rental Booking Platform
+<img src="docs/assets/logo.png" alt="Autovia Car Rental logo" width="380" />
 
-**A full-stack MERN marketplace where customers book cars in seconds and owners run their fleet from a dedicated dashboard.**
+### A full-stack car rental marketplace where customers book vehicles and owners run their fleet, built with the MERN stack.
 
-![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose_9-47A248?logo=mongodb&logoColor=white)
-![JWT](https://img.shields.io/badge/Auth-JWT-000000?logo=jsonwebtokens&logoColor=white)
-![ImageKit](https://img.shields.io/badge/Media-ImageKit-0A66FF)
-![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?logo=vercel&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue)
+<p>
+  <img alt="React" src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" />
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white" />
+  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white" />
+  <img alt="Express" src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white" />
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white" />
+  <img alt="ImageKit" src="https://img.shields.io/badge/ImageKit-CDN-0A66C2" />
+  <img alt="Vercel" src="https://img.shields.io/badge/Deployed_on-Vercel-000000?logo=vercel&logoColor=white" />
+  <img alt="License" src="https://img.shields.io/badge/License-MIT-F59E0B" />
+</p>
+
+<p>
+  <a href="#-features">Features</a> ·
+  <a href="#-system-architecture">Architecture</a> ·
+  <a href="#-api-reference">API</a> ·
+  <a href="#-getting-started">Getting Started</a> ·
+  <a href="#-deployment">Deployment</a>
+</p>
 
 </div>
 
 ---
 
-## Table of Contents
+## 📖 Table of Contents
 
-- [Overview](#overview)
-- [Key Features](#key-features)
-- [Tech Stack](#tech-stack)
-- [System Architecture](#system-architecture)
-- [Core Workflows](#core-workflows)
-- [Data Model](#data-model)
-- [Project Structure](#project-structure)
-- [API Reference](#api-reference)
-- [Engineering Highlights](#engineering-highlights)
-- [Getting Started](#getting-started)
-- [Environment Variables](#environment-variables)
-- [Deployment (Vercel)](#deployment-vercel)
-- [Known Limitations & Roadmap](#known-limitations--roadmap)
-- [Author](#author)
-
----
-
-## Overview
-
-**Autovia** is a two-sided car rental platform built on the MERN stack.
-
-- **Customers** search cars by pickup city and date range, see only the vehicles that are genuinely free for those dates, and reserve one with a single click.
-- **Owners** list their own vehicles with photos, toggle availability, and manage incoming reservations (confirm or cancel) from a dashboard with live fleet and revenue stats.
-
-Any registered user can switch to an **owner** account from the navbar, so the same login serves both sides of the marketplace.
-
-The project is split into two independently deployable apps, a **React SPA** (`client/`) and a **REST API** (`server/`), both configured for Vercel.
+- [Overview](#-overview)
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [System Architecture](#-system-architecture)
+- [How Booking Works](#-how-booking-works)
+- [Data Model](#-data-model)
+- [Project Structure](#-project-structure)
+- [API Reference](#-api-reference)
+- [Getting Started](#-getting-started)
+- [Environment Variables](#-environment-variables)
+- [Deployment](#-deployment)
+- [Security Highlights](#-security-highlights)
+- [Roadmap](#-roadmap)
+- [Author](#-author)
 
 ---
 
-## Key Features
+## 🚗 Overview
+
+**Autovia** is a two-sided car rental platform. **Customers** search for vehicles by city and travel dates, see only the cars that are genuinely free for that window, and reserve them in a couple of clicks. **Owners** list their own cars, upload photos, switch availability on and off, and confirm or cancel incoming reservations from a dedicated dashboard.
+
+Any registered user can become an owner with a single click ("List Your Car"), so the same account can rent *and* lend vehicles.
+
+The project is split into two independently deployable apps:
+
+| App | Folder | What it is |
+| --- | --- | --- |
+| **Client** | [`/client`](./client) | React 19 single-page app built with Vite and styled with Tailwind CSS 4 |
+| **Server** | [`/server`](./server) | Express 5 REST API backed by MongoDB (Mongoose), with ImageKit for media |
+
+---
+
+## ✨ Features
 
 ### For customers
-- **Date-aware search**: pick a city, pickup date and return date; the API returns only cars with no overlapping active booking.
-- **Browse and filter**: full catalogue with instant client-side search across brand, model, category, fuel type, transmission and location.
-- **Car details page** with specs, description, per-day pricing and a sticky booking panel.
-- **One-click reservation** with automatic total-price calculation (days × daily rate); no payment details required to reserve.
-- **My Bookings**: track every reservation with its status (`pending`, `confirmed`, `cancelled`), rental period, pickup location and total.
-- **JWT authentication** with a modal login / sign-up flow built on the native `<dialog>` element.
 
-### For owners
-- **Dashboard** with total cars, total bookings, pending and confirmed counts, recent bookings, and revenue for the current month.
-- **Add car** with image upload (validated and stored on ImageKit's CDN).
-- **Manage cars**: show/hide a car from search with one click, or remove a listing.
-- **Manage bookings**: review requests and change status with a dropdown.
-- **Profile photo upload** from the sidebar.
+- **Date-aware search**: pick a pickup city, pickup date and return date on the home page; the API returns only cars that are free for the whole window.
+- **Browse the fleet**: a searchable catalogue (brand, model, category, fuel, transmission, location) with animated car cards.
+- **Car detail page**: full specs (seats, fuel, transmission, location), description, feature list and a sticky booking form with live date validation.
+- **Reserve without a card**: bookings are created as `pending` and priced automatically (`price per day × number of days`).
+- **My Bookings**: every reservation with its car, rental period, pickup location, total and colour-coded status (`pending` / `confirmed` / `cancelled`).
+- **JWT login & signup**: modal-based authentication that keeps the session across reloads.
 
----
+### For car owners
 
-## Tech Stack
+- **Become an owner instantly**: one click upgrades a customer account to the owner role.
+- **Owner dashboard**: total cars, total bookings, pending and confirmed counts, monthly revenue, and the three most recent bookings.
+- **Add a car**: image upload with preview, plus brand, model, year, daily price, category, transmission, fuel type, seats, location and description.
+- **Manage cars**: toggle a car between *Available* and *Unavailable*, or remove a listing.
+- **Manage bookings**: review incoming requests and confirm or cancel pending ones.
+- **Profile photo**: update the avatar from the owner sidebar.
 
-| Layer | Technology | Purpose |
-|---|---|---|
-| **Frontend** | React 19, Vite 8 | SPA and build tooling |
-| | React Router 7 | Client-side routing with lazy-loaded pages |
-| | Tailwind CSS 4 | Utility-first styling with custom theme tokens |
-| | Motion | Page and element animations |
-| | Axios, react-hot-toast | HTTP client and notifications |
-| **Backend** | Node.js (ES modules), Express 5 | REST API |
-| | MongoDB, Mongoose 9 | Database and ODM (with multi-document transactions) |
-| | JSON Web Tokens, bcrypt | Stateless auth and password hashing |
-| | Multer, file-type | In-memory uploads and magic-byte image validation |
-| | ImageKit | Image hosting, CDN and on-the-fly transformations |
-| **Tooling** | Oxlint, Nodemon | Linting and dev server reload |
-| **Hosting** | Vercel (two projects) | Static SPA + Node serverless API |
+### Engineering highlights
+
+- **Race-condition-safe reservations**: booking creation runs inside a MongoDB transaction with an optimistic version counter, so two customers can't grab the same car for overlapping dates.
+- **Hardened uploads**: 4 MB limit, in-memory handling, **magic-byte** type verification (not just the file extension), and automatic cleanup of the uploaded image if the database write fails.
+- **Optimised media**: images are served from the ImageKit CDN as auto-quality WebP.
+- **Code-split frontend**: every page is lazy-loaded with `React.lazy` + `Suspense`.
+- **Fail-fast configuration**: the server refuses to start with a weak `JWT_SECRET`, a missing database URI or missing ImageKit credentials, and production builds refuse to compile without `VITE_BASE_URL`.
 
 ---
 
-## System Architecture
+## 🧰 Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Frontend** | React 19, Vite 8, React Router 7, Tailwind CSS 4, Motion (animations), Axios, react-hot-toast |
+| **Backend** | Node.js, Express 5, Mongoose 9, JSON Web Tokens, bcrypt, Multer, file-type, CORS, dotenv |
+| **Database** | MongoDB (Atlas), database name `car-rental` |
+| **Media** | ImageKit (upload SDK + CDN transformations) |
+| **Tooling** | Yarn, oxlint, nodemon |
+| **Hosting** | Vercel (two projects: static client + serverless API) |
+
+---
+
+## 🏛 System Architecture
+
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Autovia system architecture diagram" width="100%" />
+</p>
+
+The browser talks to the Express API over REST/JSON and authenticates with a JWT. The API owns all business rules, persists data in MongoDB through Mongoose, and pushes images to ImageKit. Only the resulting image URLs are stored in the database, and the browser loads pictures straight from the ImageKit CDN.
+
+### Request lifecycle
 
 ```mermaid
 flowchart LR
-    subgraph Client["Browser"]
-        SPA["React SPA<br/>(Vite build)"]
-    end
-
-    subgraph VercelFE["Vercel: Frontend project"]
-        Static["Static assets<br/>SPA rewrite to index.html"]
-    end
-
-    subgraph VercelBE["Vercel: API project"]
-        API["Express 5 API<br/>CORS allow-list, JSON parser"]
-        MW["Middleware<br/>JWT protect, Multer"]
-        CTRL["Controllers<br/>user, owner, booking"]
-        API --> MW --> CTRL
-    end
-
-    DB[("MongoDB<br/>Users, Cars, Bookings")]
-    IK[["ImageKit<br/>Storage + CDN"]]
-
-    SPA -- "loads app" --> Static
-    SPA -- "REST / JSON<br/>Authorization: token" --> API
-    CTRL -- "Mongoose<br/>(transactions)" --> DB
-    CTRL -- "upload / delete" --> IK
-    SPA -. "optimised images<br/>(WebP, auto quality)" .-> IK
+    A[React page] -->|Axios + JWT| B[CORS allow-list]
+    B --> C[express.json]
+    C --> D{Protected route?}
+    D -- yes --> E["protect middleware<br/>verify JWT, load user"]
+    D -- no --> F[Controller]
+    E --> F
+    F -->|Mongoose| G[(MongoDB)]
+    F -->|Owner uploads| H[(ImageKit)]
+    F --> I["JSON response<br/>success / message / data"]
+    I --> A
 ```
 
-### Architecture at a glance
-
-| Concern | Approach |
-|---|---|
-| **Separation** | Frontend and API are independent deployables communicating only over HTTPS/JSON. |
-| **API style** | REST under `/api/user`, `/api/owner` and `/api/bookings`. Every response follows `{ success, message, ...data }`. |
-| **Layering (server)** | `routes` → `middlewares` → `controllers` → `models`, with `config` for DB and ImageKit clients. |
-| **State (client)** | A single `AppContext` provider holds auth, user, role, car list and search dates. Pages fetch their own data. |
-| **Routing (client)** | Public customer pages and an owner area (`/owner/*`) nested under a shared layout. All routes are code-split with `React.lazy`. |
-| **Auth** | Login returns a 7-day JWT stored in `localStorage` and attached to every Axios request. The server re-loads the user on each protected request. |
-| **Media** | Images never touch the database or disk. They are streamed to ImageKit and only the CDN URL is stored. |
-
----
-
-## Core Workflows
-
-### 1. Searching for available cars
+### Roles & access
 
 ```mermaid
-sequenceDiagram
-    actor U as Customer
-    participant C as React Client
-    participant S as Express API
-    participant DB as MongoDB
-
-    U->>C: Choose city + pickup/return dates
-    C->>S: POST /api/bookings/check-availability
-    S->>S: Validate date range (return > pickup)
-    S->>DB: Find cars in city where isAvailable = true
-    loop for each car
-        S->>DB: Any pending/confirmed booking overlapping the range?
-    end
-    S-->>C: availableCars[]
-    C-->>U: Render matching cars
-```
-
-### 2. Creating a booking (concurrency-safe)
-
-```mermaid
-sequenceDiagram
-    actor U as Customer
-    participant C as React Client
-    participant S as Express API
-    participant DB as MongoDB
-
-    U->>C: Click "Book Now"
-    C->>S: POST /api/bookings/create (JWT)
-    S->>S: protect() verifies token and loads user
-    S->>S: Validate ObjectId and date range
-    S->>DB: START TRANSACTION
-    S->>DB: Lock car: findOneAndUpdate(isAvailable) + $inc reservationVersion
-    S->>DB: Re-check overlapping bookings (inside transaction)
-    alt Car is free
-        S->>DB: Insert booking (price = ceil(days) x pricePerDay)
-        S->>DB: COMMIT
-        S-->>C: 201 Booking created
-    else Conflict / unavailable
-        S->>DB: ABORT
-        S-->>C: 409 Car is not available
-    end
-```
-
-### 3. Booking status lifecycle
-
-```mermaid
-stateDiagram-v2
-    [*] --> pending: Customer books
-    pending --> confirmed: Owner confirms
-    confirmed --> pending: Owner reverts
-    pending --> cancelled: Owner cancels
-    confirmed --> cancelled: Owner cancels
-    cancelled --> [*]: Terminal (cannot be reactivated)
-```
-
-Both `pending` and `confirmed` bookings block the car for overlapping dates; `cancelled` bookings free it again.
-
-### 4. Image upload pipeline
-
-```mermaid
-flowchart LR
-    A["Owner selects image<br/>(max 4 MB, checked in UI)"] --> B["Multer<br/>memory storage, 1 file"]
-    B --> C{"file-type<br/>magic-byte check:<br/>is it a real image?"}
-    C -- No --> X["400 Rejected"]
-    C -- Yes --> D["Validate car fields<br/>(Mongoose validate)"]
-    D --> E["Upload to ImageKit<br/>/cars or /users"]
-    E --> F["Save CDN URL<br/>w-1280, q-auto, f-webp"]
-    F -- "DB save fails" --> G["Delete orphaned image<br/>from ImageKit"]
-    F -- "Success" --> H["201 Created"]
+flowchart TB
+    V[Visitor] -->|Browse cars, search availability| P[Public endpoints]
+    V -->|Register / Login| U[User]
+    U -->|Create & view own bookings| P2[Authenticated endpoints]
+    U -->|"Click 'List Your Car'"| O[Owner]
+    O -->|"Add / toggle / remove cars<br/>Dashboard, confirm or cancel bookings"| P3[Owner-only endpoints]
 ```
 
 ---
 
-## Data Model
+## 🔄 How Booking Works
+
+The booking flow is the heart of the app, so it gets extra care on the server.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Customer
+    participant UI as React client
+    participant API as Express API
+    participant DB as MongoDB
+
+    C->>UI: Choose city + pickup / return dates
+    UI->>API: POST /api/bookings/check-availability
+    API->>DB: Cars in city, minus those with overlapping bookings
+    DB-->>API: Available cars
+    API-->>UI: availableCars[]
+    C->>UI: Open a car, click "Book Now"
+    UI->>API: POST /api/bookings/create (JWT)
+    API->>DB: Start transaction
+    API->>DB: Lock car (increment reservationVersion)
+    API->>DB: Re-check overlapping pending / confirmed bookings
+    alt car is free
+        API->>DB: Insert booking (status = pending, price = days × rate)
+        API->>DB: Commit
+        API-->>UI: 201 Booking created
+    else already reserved
+        API->>DB: Abort
+        API-->>UI: 409 Car is not available for these dates
+    end
+    Note over C,API: The owner later confirms or cancels from the dashboard
+```
+
+**Rules enforced by the API**
+
+- Pickup and return dates must both be valid, and the return must be after the pickup.
+- A car with `pending` or `confirmed` bookings that overlap the requested window is unavailable; `cancelled` bookings free the car again.
+- The rental price is calculated server-side as `pricePerDay × ceil(days)`. The client never sends a price.
+- Only the owner of a car can change the status of its bookings, and a cancelled booking can't be reactivated.
+- Payments are currently handled **offline**: the owner's booking table labels every booking's payment as *Offline*.
+
+---
+
+## 🗄 Data Model
 
 ```mermaid
 erDiagram
     USER ||--o{ CAR : "owns"
-    USER ||--o{ BOOKING : "makes (user)"
+    USER ||--o{ BOOKING : "rents (user)"
     USER ||--o{ BOOKING : "receives (owner)"
     CAR  ||--o{ BOOKING : "is reserved in"
 
     USER {
-        ObjectId _id
+        ObjectId _id PK
         string name
-        string email "unique"
+        string email UK
         string password "bcrypt hash"
         string role "user | owner"
         string image
         date createdAt
     }
     CAR {
-        ObjectId _id
+        ObjectId _id PK
         ObjectId owner FK
         string brand
         string model
+        string image "ImageKit URL"
         number year
         string category
         number seating_capacity
@@ -241,12 +217,11 @@ erDiagram
         number pricePerDay
         string location
         string description
-        string image "ImageKit URL"
         boolean isAvailable
-        number reservationVersion "hidden, concurrency guard"
+        number reservationVersion "hidden"
     }
     BOOKING {
-        ObjectId _id
+        ObjectId _id PK
         ObjectId car FK
         ObjectId user FK
         ObjectId owner FK
@@ -257,146 +232,116 @@ erDiagram
     }
 ```
 
-All collections use Mongoose `timestamps`. The database name is `car-rental`.
-
 ---
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 Autovia_Car_Rental_Booking_App_MERN/
-├── client/                         # React + Vite single-page app
+├── client/                         # React + Vite frontend
 │   ├── public/                     # Favicon
 │   ├── src/
-│   │   ├── assets/                 # Icons, images, city list, menu config
-│   │   ├── components/             # Navbar, Hero, Carcard, Login, Footer, ...
-│   │   │   └── owner/              # Owner navbar, sidebar (profile upload), title
-│   │   ├── context/AppContext.jsx  # Global auth / cars / dates state + Axios setup
-│   │   ├── pages/
-│   │   │   ├── Home.jsx
-│   │   │   ├── Cars.jsx            # Search results + client-side filter
-│   │   │   ├── CarDetails.jsx      # Booking form
-│   │   │   ├── MyBookings.jsx
+│   │   ├── assets/                 # Logo, icons, images, city list
+│   │   ├── components/             # Navbar, Hero, Carcard, Banner, Login, Footer, ...
+│   │   │   └── owner/              # Owner sidebar, navbar, title
+│   │   ├── context/AppContext.jsx  # Global auth / cars / date state + Axios setup
+│   │   ├── pages/                  # Home, Cars, CarDetails, MyBookings
 │   │   │   └── owner/              # Layout, Dashboard, Addcar, ManageCars, ManageBookings
-│   │   ├── App.jsx                 # Route table (lazy-loaded)
-│   │   ├── main.jsx                # Providers: Router, AppContext, MotionConfig
-│   │   └── index.css               # Tailwind + theme tokens
-│   ├── vercel.json                 # SPA rewrite rule
-│   ├── vite.config.js              # Env validation at build time
-│   └── .env.example
+│   │   ├── App.jsx                 # Routes (lazy-loaded)
+│   │   └── main.jsx                # App entry point
+│   ├── vite.config.js
+│   └── vercel.json                 # SPA rewrite
 │
-├── server/                         # Express REST API
-│   ├── config/
-│   │   ├── db.js                   # Mongoose connection
-│   │   └── ImageKit.js             # ImageKit client + URL builder
-│   ├── controllers/
-│   │   ├── userControllers.js      # register, login, profile, public car list
-│   │   ├── ownerControllers.js     # cars CRUD, dashboard, role switch, avatar
-│   │   └── bookingControllers.js   # availability, create, list, status change
-│   ├── middlewares/
-│   │   ├── auth.js                 # JWT `protect` middleware
-│   │   └── multer.js               # Upload limits (memory storage)
-│   ├── models/                     # User.js, Car.js, booking.js
+├── server/                         # Express + MongoDB backend
+│   ├── config/                     # db.js (Mongoose), ImageKit.js
+│   ├── controllers/                # user, owner and booking business logic
+│   ├── middlewares/                # auth.js (JWT guard), multer.js (uploads)
+│   ├── models/                     # User, Car, Booking schemas
 │   ├── routes/                     # userRoutes, ownerRoutes, bookingRoutes
-│   ├── server.js                   # App bootstrap, CORS, error handler
-│   ├── vercel.json                 # Serverless function routing
-│   └── .env.example
+│   ├── server.js                   # App bootstrap, CORS, error handling
+│   └── vercel.json                 # Serverless function routing
 │
-└── README.md
+└── docs/assets/                    # README logo + architecture diagram
 ```
 
 ---
 
-## API Reference
+## 🔌 API Reference
 
-Base URL: `http://localhost:7000` (local) · All bodies are JSON unless noted.
-🔒 = requires `Authorization` header (`Bearer <token>` or the raw token).
+Base URL (local): `http://localhost:7000`. Protected routes expect an `Authorization` header carrying the JWT (`Bearer <token>` is supported).
 
-### Auth and users: `/api/user`
+All responses follow the shape `{ "success": boolean, "message"?: string, ...data }`.
+
+### Auth & public: `/api/user`
 
 | Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `POST` | `/register` | | Create an account. Body: `name`, `email`, `password` (8–72 bytes). Returns a JWT. |
-| `POST` | `/login` | | Authenticate. Body: `email`, `password`. Returns a JWT. |
-| `GET` | `/data` | 🔒 | Current user profile (password excluded). |
-| `GET` | `/cars` | | All cars where `isAvailable = true`. |
+| --- | --- | :---: | --- |
+| `POST` | `/register` | - | Create an account (`name`, `email`, `password` ≥ 8 chars) and return a JWT |
+| `POST` | `/login` | - | Log in with `email` + `password` and return a JWT |
+| `GET` | `/data` | 🔒 | Return the current user (without the password hash) |
+| `GET` | `/cars` | - | List every car marked available |
 
 ### Owner: `/api/owner`
 
 | Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `POST` | `/change-role` | 🔒 | Promote the current user to `owner`. |
-| `POST` | `/add-car` | 🔒 owner | `multipart/form-data`: `image` (file) + `carData` (JSON string). |
-| `GET` | `/cars` | 🔒 | Cars belonging to the current owner. |
-| `POST` | `/toggle-car` | 🔒 owner of car | Flip `isAvailable`. Body: `carId`. |
-| `DELETE` | `/delete-car` | 🔒 owner of car | Unlist a car (soft delete). Body: `carId`. |
-| `GET` | `/dashboard` | 🔒 owner | Totals, pending/confirmed counts, 3 recent bookings, current-month revenue. |
-| `POST` | `/update-image` | 🔒 | `multipart/form-data`: `image`. Updates the profile photo. |
+| --- | --- | :---: | --- |
+| `POST` | `/change-role` | 🔒 | Upgrade the current user to `owner` |
+| `POST` | `/add-car` | 🔒 Owner | Add a car (`multipart/form-data`: `image` file + `carData` JSON) |
+| `GET` | `/cars` | 🔒 | List the owner's cars |
+| `POST` | `/toggle-car` | 🔒 Car owner | Flip a car's `isAvailable` flag |
+| `DELETE` | `/delete-car` | 🔒 Car owner | Remove a listing (detached from the owner and made unavailable) |
+| `GET` | `/dashboard` | 🔒 Owner | Totals, pending / confirmed counts, monthly revenue, recent bookings |
+| `POST` | `/update-image` | 🔒 | Upload a new profile image (`multipart/form-data`: `image`) |
 
 ### Bookings: `/api/bookings`
 
 | Method | Endpoint | Auth | Description |
-|---|---|---|---|
-| `POST` | `/check-availability` | | Body: `location`, `pickupDate`, `returnDate`. Returns cars free for the range. |
-| `POST` | `/create` | 🔒 | Body: `car`, `pickupDate`, `returnDate`. Transactional reservation. |
-| `GET` | `/user` | 🔒 | Bookings made by the current user, newest first. |
-| `GET` | `/owner` | 🔒 owner | Bookings received by the current owner, with customer details. |
-| `POST` | `/change-status` | 🔒 owner of booking | Body: `bookingId`, `status` (`pending` / `confirmed` / `cancelled`). |
+| --- | --- | :---: | --- |
+| `POST` | `/check-availability` | - | Cars available in a `location` between `pickupDate` and `returnDate` |
+| `POST` | `/create` | 🔒 | Create a booking for `car`, `pickupDate`, `returnDate` (transactional) |
+| `GET` | `/user` | 🔒 | The current user's bookings, newest first |
+| `GET` | `/owner` | 🔒 Owner | Bookings on the owner's cars, with customer details |
+| `POST` | `/change-status` | 🔒 Booking owner | Set a booking to `pending`, `confirmed` or `cancelled` |
 
-**Standard response shape**
+<details>
+<summary><b>Example: create a booking</b></summary>
+
+```http
+POST /api/bookings/create
+Authorization: Bearer <jwt>
+Content-Type: application/json
+
+{
+  "car": "64f1c0a1b2c3d4e5f6a7b8c9",
+  "pickupDate": "2026-12-20",
+  "returnDate": "2026-12-23"
+}
+```
 
 ```json
 { "success": true, "message": "Booking created successfully." }
 ```
 
-```json
-{ "success": false, "message": "Car is not available for these dates." }
-```
+| Status | Meaning |
+| --- | --- |
+| `400` | Invalid dates or car ID |
+| `401` | Missing / invalid token |
+| `404` | Car not found |
+| `409` | Car unavailable for the chosen dates |
 
-Typical status codes: `200/201` success · `400` validation · `401` unauthenticated · `403` not the resource owner · `404` not found · `409` booking conflict · `413` file too large · `500` server error.
-
----
-
-## Engineering Highlights
-
-**Correctness under concurrency**
-- Booking creation runs inside a **MongoDB transaction**. A hidden `reservationVersion` counter on the car is incremented first, so two simultaneous requests for the same car contend on the same document write and cannot both pass the overlap check.
-- Overlap detection treats only `pending` and `confirmed` bookings as blocking, so cancellations release the car automatically.
-- Totals are computed **server-side** (`ceil(days) × pricePerDay`); the client never supplies a price.
-
-**Security**
-- Passwords hashed with **bcrypt**; inputs are type-checked, and passwords are capped at 72 bytes to match bcrypt's real limit.
-- The server **refuses to start** unless `JWT_SECRET` is at least 32 characters, and in production unless `CLIENT_URLS` is set.
-- **Strict CORS allow-list** (comma-separated exact origins), with localhost defaults only in development.
-- **Ownership checks** on every mutating owner/booking route; role checks enforced on the server, not just hidden in the UI.
-- Uploads are limited to **4 MB / 1 file** and verified by **magic bytes** (`file-type`), not by the client-supplied MIME type. JSON bodies are capped at 1 MB.
-- `.env` files are git-ignored; only `.env.example` templates are committed.
-
-**Data integrity**
-- If a car's database insert fails after its image was uploaded, the **orphaned ImageKit file is deleted**.
-- "Delete car" is a **soft delete** (owner cleared and car hidden), so historical bookings that reference it remain intact.
-- Cancelled bookings cannot be reactivated.
-
-**Frontend quality**
-- Route-level **code splitting** (`React.lazy` + `Suspense`).
-- **`AbortController`** cancels in-flight availability and car requests, preventing stale results from overwriting newer ones.
-- Build-time guard in `vite.config.js` fails the production build if `VITE_BASE_URL` is missing or not HTTP(S).
-- Accessible details: native `<dialog>` modal with labelled title, `aria-live` search status, proper `<label>` associations, and `aria-busy` on the booking button.
-- Object URLs for image previews are revoked on change and unmount to avoid memory leaks.
-- Images are served from ImageKit as **WebP with automatic quality** (`w-1280` for cars, `w-400` for avatars).
+</details>
 
 ---
 
-## Getting Started
+## 🚀 Getting Started
 
 ### Prerequisites
 
-- **Node.js 20.19+** (LTS recommended) and **Yarn** (the repo ships `yarn.lock`; npm also works)
-- A **MongoDB** deployment that supports transactions. **MongoDB Atlas** (free tier) works out of the box.
-  > ⚠️ Bookings use multi-document transactions, which require a **replica set**. A plain standalone `mongod` will fail with *"Transaction numbers are only allowed on a replica set member or mongos"*. Use Atlas, or start a local single-node replica set (`mongod --replSet rs0`, then run `rs.initiate()` once in `mongosh`).
-- A free **[ImageKit](https://imagekit.io)** account for image storage
+- **Node.js 20+** and **Yarn**
+- A **MongoDB Atlas** cluster (or any MongoDB *replica set*; booking uses transactions, which a standalone `mongod` does not support)
+- A free **[ImageKit](https://imagekit.io)** account for image uploads
 
-### 1. Clone
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Ayush-verma25/Autovia_Car_Rental_Booking_App_MERN.git
@@ -407,134 +352,136 @@ cd Autovia_Car_Rental_Booking_App_MERN
 
 ```bash
 cd server
-cp .env.example .env        # then fill in your values (see below)
+cp .env.example .env      # then fill in your own values (see table below)
 yarn install
-yarn server                 # dev: nodemon with auto-reload
-# or: yarn start            # plain node
+yarn start                # or: yarn server   (auto-reload with nodemon)
 ```
 
-The API listens on **http://localhost:7000**. Visiting `/` returns `Server is Up and Running!`.
+The API starts on **http://localhost:7000**.
 
 ### 3. Configure and start the client
 
 ```bash
 cd ../client
-cp .env.example .env.local  # VITE_BASE_URL=http://localhost:7000
+cp .env.example .env.local
 yarn install
 yarn dev
 ```
 
-Open **http://localhost:5173**.
+The app opens on **http://localhost:5173**.
 
 ### 4. Try it out
 
-1. Click **Login → Sign up** and create an account.
-2. Click **List cars** in the navbar to upgrade to an owner, then add a car from the dashboard (the search uses the cities *New York, Los Angeles, Houston, Chicago*, so use one of these as the car's location).
-3. Register a second account, search by that city and dates, and book the car.
-4. Switch back to the owner account and confirm the booking from **Manage Bookings**.
+1. Register an account from the **Login** modal.
+2. Click **List Your Car** to become an owner, then open the dashboard and add a car with a photo.
+3. Register a second account (or log out), search by city and dates, and book the car.
+4. Switch back to the owner account and confirm the booking in **Manage Bookings**.
 
-### Useful scripts
-
-| Where | Command | What it does |
-|---|---|---|
-| `client` | `yarn dev` | Start Vite dev server |
-| `client` | `yarn build` | Production build to `dist/` |
-| `client` | `yarn preview` | Serve the production build locally |
-| `client` | `yarn lint` | Lint with Oxlint |
-| `server` | `yarn server` | Start API with Nodemon |
-| `server` | `yarn start` | Start API with Node |
+> The database starts empty and there is no seed script, so add a few cars to see the catalogue come to life. The built-in city list is **New York, Los Angeles, Houston and Chicago**.
 
 ---
 
-## Environment Variables
+## 🔐 Environment Variables
 
-### `server/.env`
+### Server: `server/.env`
 
 | Variable | Required | Description |
-|---|---|---|
-| `MONGODB_URI` | ✅ | MongoDB connection string (must support transactions) |
-| `JWT_SECRET` | ✅ | Random secret, **at least 32 characters** |
-| `IMAGEKIT_PRIVATE_KEY` | ✅ | ImageKit private API key |
-| `IMAGEKIT_URL_ENDPOINT` | ✅ | e.g. `https://ik.imagekit.io/your_id` |
-| `IMAGEKIT_PUBLIC_KEY` | optional | ImageKit public key |
-| `CLIENT_URLS` | ✅ in production | Comma-separated list of allowed frontend origins |
-| `PORT` | optional | Defaults to `7000` |
+| --- | :---: | --- |
+| `PORT` | - | API port (default `7000`) |
+| `MONGODB_URI` | ✅ | MongoDB connection string (the database name `car-rental` is set in code) |
+| `JWT_SECRET` | ✅ | Random secret of **at least 32 characters**; the server won't start otherwise |
+| `IMAGEKIT_PRIVATE_KEY` | ✅ | ImageKit private key |
+| `IMAGEKIT_URL_ENDPOINT` | ✅ | e.g. `https://ik.imagekit.io/your_imagekit_id` |
+| `IMAGEKIT_PUBLIC_KEY` | - | ImageKit public key |
+| `CLIENT_URLS` | ✅ in production | Comma-separated list of allowed frontend origins for CORS |
 
-### `client/.env.local`
+### Client: `client/.env.local`
 
 | Variable | Required | Description |
-|---|---|---|
-| `VITE_BASE_URL` | ✅ | Public URL of the API, no trailing slash |
-| `VITE_CURRENCY` | optional | Currency symbol shown in the UI, e.g. `$` |
+| --- | :---: | --- |
+| `VITE_BASE_URL` | ✅ | Public URL of the API, without a trailing slash (e.g. `http://localhost:7000`) |
+| `VITE_CURRENCY` | - | Currency symbol shown in the UI (e.g. `$`) |
 
-> 🔐 `VITE_*` values are embedded in the public browser bundle, so **never put secrets in them**. Never commit `.env` files, and rotate any credential that has ever been committed or shared.
-
----
-
-## Deployment (Vercel)
-
-Create **two Vercel projects** from the same repository.
-
-**API project**
-1. Set the **Root Directory** to `server`. The included `vercel.json` routes all requests to the Express app through `@vercel/node`.
-2. Add `MONGODB_URI`, `JWT_SECRET`, `IMAGEKIT_PRIVATE_KEY`, `IMAGEKIT_URL_ENDPOINT` and `CLIENT_URLS` (plus optionally `IMAGEKIT_PUBLIC_KEY`).
-3. Set `CLIENT_URLS` to the exact frontend origin(s), including any preview URLs that need API access.
-4. Deploy (or redeploy after changing environment variables).
-
-**Frontend project**
-1. Set the **Root Directory** to `client`, **Build Command** to `yarn build` and **Output Directory** to `dist`.
-2. Set `VITE_BASE_URL` to the deployed API URL (no trailing slash) and `VITE_CURRENCY` to your display currency.
-3. Redeploy after changing any `VITE_` variable, since Vite bakes them in at build time. The included `vercel.json` rewrites all paths to `index.html` so client-side routes work on refresh.
+> ⚠️ `VITE_*` values are embedded in the public browser bundle, so never put secrets in them.
 
 ---
 
-## Known Limitations & Roadmap
+## 🌐 Deployment
 
-This project intentionally focuses on the booking and fleet-management core. Planned improvements:
+Autovia is deployed as **two separate Vercel projects** from the same repository.
 
-- [ ] **Payments** (e.g. Stripe) and a deposit / refund flow. Reservations currently need no payment.
-- [ ] **Customer-initiated cancellation** (only owners can change status today).
-- [ ] **Email / in-app notifications** for booking requests and status changes.
-- [ ] **Dynamic locations** managed in the database instead of a fixed four-city list.
-- [ ] **Server-side search, filtering and pagination** for large catalogues.
-- [ ] **Reviews and ratings**, plus per-car feature lists (currently a static list on the details page).
-- [ ] **Automated tests** (API integration tests and component tests) and a CI pipeline.
-- [ ] **Rate limiting and security headers** (`express-rate-limit`, `helmet`) on the API.
-- [ ] **Role approval flow** for owners (currently any user can self-upgrade).
-- [ ] **Newsletter backend** (the signup form is currently a demo and stores nothing).
+| | Frontend | API |
+| --- | --- | --- |
+| **Root directory** | `client` | `server` |
+| **Build** | `yarn build` → `dist` | `@vercel/node` serverless function (`server.js`) |
+| **Routing** | SPA rewrite to `index.html` (`vercel.json`) | All routes forwarded to `server.js` (`vercel.json`) |
+| **Env vars** | `VITE_BASE_URL`, `VITE_CURRENCY` | `MONGODB_URI`, `JWT_SECRET`, `IMAGEKIT_*`, `CLIENT_URLS` |
 
-<!--
-📸 SCREENSHOTS: add images to docs/screenshots/ and uncomment this block.
+**Order of operations**
 
-## Screenshots
+1. Deploy the API first and copy its public URL.
+2. Set `VITE_BASE_URL` on the client project to that URL, then deploy the client.
+3. Add the client's production (and any preview) origin to `CLIENT_URLS` on the API project and redeploy.
 
-| Home | Search Results |
-|:---:|:---:|
-| ![Home](docs/screenshots/home.png) | ![Cars](docs/screenshots/cars.png) |
-
-| Car Details | My Bookings |
-|:---:|:---:|
-| ![Details](docs/screenshots/car-details.png) | ![Bookings](docs/screenshots/my-bookings.png) |
-
-| Owner Dashboard | Add Car |
-|:---:|:---:|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Add car](docs/screenshots/add-car.png) |
--->
+Redeploy the client after changing any `VITE_` variable, because Vite inlines them at build time.
 
 ---
 
-## Author
+## 🛡 Security Highlights
+
+- **Passwords** are hashed with bcrypt (10 rounds); inputs longer than bcrypt's 72-byte limit are rejected rather than silently truncated.
+- **JWTs** expire after 7 days, and every protected request re-loads the user from the database, so a deleted user loses access immediately.
+- **CORS allow-list** driven by `CLIENT_URLS`; production refuses to boot without it.
+- **Authorization checks** on every owner action: a user can only toggle, remove or manage bookings for cars that belong to them.
+- **Upload hardening**: size and field limits, in-memory processing, and file-type detection from the file's actual bytes.
+- **Request size limit** of 1 MB on JSON bodies.
+- **Secrets stay out of Git**: `.env` files are git-ignored and only `.env.example` templates are tracked. Never commit real credentials, and rotate any key that has ever been pushed.
+
+---
+
+## 🗺 Roadmap
+
+Ideas for taking Autovia further:
+
+- [ ] Online payments (Stripe / Razorpay) in place of the current offline payment flow
+- [ ] Email or in-app notifications when a booking is confirmed or cancelled
+- [ ] Customer-side booking cancellation
+- [ ] Real customer reviews and ratings (the home-page testimonials are currently static)
+- [ ] Server-side pagination, sorting and richer filters (price range, category, fuel type)
+- [ ] Per-car features and image galleries
+- [ ] Automated tests (API integration + component tests) and a CI pipeline
+- [ ] Seed script with demo data
+
+---
+
+## 👤 Author
 
 **Ayush Verma**
 
 [![GitHub](https://img.shields.io/badge/GitHub-Ayush--verma25-181717?logo=github&logoColor=white)](https://github.com/Ayush-verma25)
 
-If you found this project useful or interesting, consider giving it a ⭐
+If you found this project useful or interesting, a ⭐ on the repository is always appreciated!
 
 ---
 
 <div align="center">
-
-Released under the **MIT License**. Built with React, Express and MongoDB.
-
+  <sub>Built with ❤️ using React, Node.js, Express and MongoDB.</sub>
 </div>
+
+<!--
+  SCREENSHOTS (optional): add images to docs/screenshots/ and uncomment this section.
+
+## 📸 Screenshots
+
+| Home | Browse cars |
+| --- | --- |
+| ![Home](docs/screenshots/home.png) | ![Cars](docs/screenshots/cars.png) |
+
+| Car details | My bookings |
+| --- | --- |
+| ![Car details](docs/screenshots/car-details.png) | ![My bookings](docs/screenshots/my-bookings.png) |
+
+| Owner dashboard | Manage bookings |
+| --- | --- |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Manage bookings](docs/screenshots/manage-bookings.png) |
+-->
