@@ -17,7 +17,7 @@ const statusStyles = {
 };
 
 const MyBookings = () => {
-  const { currency, axios, user, token, setShowLogin } = useAppContext();
+  const { currency, axios, user, token, authStatus, fetchUser, setShowLogin } = useAppContext();
   const [bookingResult, setBookingResult] = useState(null);
 
   useEffect(() => {
@@ -82,6 +82,10 @@ const MyBookings = () => {
         </button>
       </motion.div>
     );
+  }
+
+  if (authStatus === "error") {
+    return <p className="p-8">Could not load your profile. <button className="underline" onClick={fetchUser}>Retry</button></p>;
   }
 
   if (!user || !hasLoadedBookings) {

@@ -5,13 +5,15 @@ import { Outlet } from "react-router-dom";
 import { useAppContext } from "../../context/AppContext";
 
 const Layout = () => {
-  const { isOwner, navigate } = useAppContext();
+  const { isOwner, navigate, authStatus, fetchUser } = useAppContext();
 
   useEffect(() => {
-    if (!isOwner) {
+    if (authStatus === "anonymous" || (authStatus === "ready" && !isOwner)) {
       navigate("/");
     }
-  }, [isOwner, navigate]);
+  }, [authStatus, isOwner, navigate]);
+  if (authStatus === "error") return <p>Could not load your profile. <button onClick={fetchUser}>Retry</button></p>;
+  if (authStatus !== "ready" || !isOwner) return null;
   return (
     <div className="flex flex-col">
       <NavebarOwner />

@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 
 const Banner = () => {
   const navigate = useNavigate();
-  const { axios, isOwner, setIsOwner, setShowLogin, user } = useAppContext();
+  const { generation, axios, isOwner, setIsOwner, setShowLogin, user } = useAppContext();
   const [isSettingUpOwner, setIsSettingUpOwner] = useState(false);
 
   const handleListCar = async () => {
@@ -22,8 +22,10 @@ const Banner = () => {
     }
 
     setIsSettingUpOwner(true);
+    const session = generation.current;
     try {
       const { data } = await axios.post("/api/owner/change-role");
+      if (session !== generation.current) return;
       if (!data.success) {
         toast.error(data.message);
         return;
@@ -33,6 +35,7 @@ const Banner = () => {
       toast.success(data.message);
       navigate("/owner/add-car");
     } catch (error) {
+      if (session !== generation.current) return;
       toast.error(error.response?.data?.message || error.message);
     } finally {
       setIsSettingUpOwner(false);

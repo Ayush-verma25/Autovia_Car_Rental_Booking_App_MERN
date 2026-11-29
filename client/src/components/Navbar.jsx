@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import { motion } from "motion/react";
 
 const Navbar = () => {
-  const { setShowLogin, user, logout, isOwner, axios, setIsOwner } =
+  const { setShowLogin, user, logout, isOwner, generation, axios, setIsOwner } =
     useAppContext();
 
   const location = useLocation();
@@ -37,8 +37,10 @@ const Navbar = () => {
       return;
     }
 
+    const session = generation.current;
     try {
       const { data } = await axios.post("/api/owner/change-role");
+      if (session !== generation.current) return;
       if (data.success) {
         setIsOwner(true);
         toast.success(data.message);
@@ -46,6 +48,7 @@ const Navbar = () => {
         toast.error(data.message);
       }
     } catch (error) {
+      if (session !== generation.current) return;
       toast.error(error.message);
     }
   };

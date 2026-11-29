@@ -139,24 +139,22 @@ export const getOwnerCars = async (req, res) => {
 export const toggleCarAvailablity = async (req, res) => {
   try {
     const { _id } = req.user;
-    const { carId } = req.body;
-    const car = await Car.findById(carId);
-
+    const { carId, isAvailable } = req.body;
+    if (typeof isAvailable !== "boolean") {
+      return res.status(400).json({ success: false, message: "isAvailable must be a boolean." });
+    }
+    const car = await Car.findOneAndUpdate(
+      { _id: carId, owner: _id },
+      { $set: { isAvailable } },
+      { new: true },
+    );
     if (!car) {
-      return res.status(404).json({ success: false, message: "Car not found." });
+      if (!await Car.exists({ _id: carId })) {
+        return res.status(404).json({ success: false, message: "Car not found." });
+      }
+      return res.status(403).json({ success: false, message: "Unauthorized!" });
     }
-
-    //Checking is car belong to the user
-    if (!car.owner || car.owner.toString() !== _id.toString()) {
-      return res
-        .status(403)
-        .json({ success: false, message: "Unauthorized!" });
-    }
-
-    car.isAvailable = !car.isAvailable;
-    await car.save();
-
-    res.status(200).json({ success: true, message: "Availablity Toggled!" });
+    return res.json({ success: true, message: "Availability updated!", isAvailable: car.isAvailable });
   } catch (error) {
     console.error(error.message);
     return res.status(500).json({ success: false, message: error.message });
@@ -285,7 +283,20 @@ export const updateUserImage = async (req, res) => {
       uploadedImage.filePath,
       "w-400,q-auto,f-webp",
     );
-    const user = await User.findByIdAndUpdate(_id, { image }, { new: true });
+    let user;
+    try {
+      user = await User.findByIdAndUpdate(_id, { image }, { new: true });
+    } finally {
+      if (!user && uploadedImage.fileId) {
+        try {
+          if (!await User.exists({ image })) {
+            await imageKit.files.delete(uploadedImage.fileId);
+          }
+        } catch (error) {
+          console.error("Could not reconcile profile image:", error);
+        }
+      }
+    }
     if (!user) {
       return res.status(404).json({ success: false, message: "User not found." });
     }

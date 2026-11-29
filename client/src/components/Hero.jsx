@@ -4,16 +4,10 @@ import { useAppContext } from "../context/AppContext";
 import toast from "react-hot-toast";
 import { motion } from "motion/react";
 
-const formatDateInput = (date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-const today = formatDateInput(new Date());
+import { localToday, useLocalToday } from "../hooks/useLocalToday";
 
 const Hero = () => {
+  const today = useLocalToday();
   const {
     pickupDate,
     setPickupDate,
@@ -37,6 +31,11 @@ const Hero = () => {
 
     if (!pickupDate || !returnDate || returnDate <= pickupDate) {
       toast.error("Return date must be after the pickup date.");
+      return;
+    }
+
+    if (pickupDate < localToday()) {
+      toast.error("Pickup date cannot be in the past.");
       return;
     }
 

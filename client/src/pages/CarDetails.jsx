@@ -6,12 +6,7 @@ import { useAppContext } from "../context/AppContext";
 import toast from "react-hot-toast";
 import { motion } from "motion/react";
 
-const formatDateInput = (date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
+import { localToday, useLocalToday } from "../hooks/useLocalToday";
 
 const getNextDate = (date) => {
   const [year, month, day] = date.split("-").map(Number);
@@ -20,9 +15,8 @@ const getNextDate = (date) => {
     .slice(0, 10);
 };
 
-const today = formatDateInput(new Date());
-
 const CarDetails = () => {
+  const today = useLocalToday();
   const { id } = useParams();
   const {
     cars,
@@ -88,7 +82,7 @@ const CarDetails = () => {
       toast.error("Choose a valid pickup and return date.");
       return;
     }
-    if (pickupDate < today) {
+    if (pickupDate < localToday()) {
       toast.error("Pickup date cannot be in the past.");
       return;
     }

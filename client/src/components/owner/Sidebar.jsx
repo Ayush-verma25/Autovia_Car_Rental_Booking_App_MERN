@@ -5,7 +5,7 @@ import { useAppContext } from "../../context/AppContext";
 import toast from "react-hot-toast";
 
 const Sidebar = () => {
-  const { user, axios, fetchUser } = useAppContext();
+  const { user, axios, setUser, generation } = useAppContext();
   const [image, setImage] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
   const [isUploading, setIsUploading] = useState(false);
@@ -42,6 +42,7 @@ const Sidebar = () => {
   const updateImage = async () => {
     if (!image || isUploading) return;
 
+    const session = generation.current;
     setIsUploading(true);
     try {
       const formData = new FormData();
@@ -52,8 +53,9 @@ const Sidebar = () => {
         formData,
       );
 
+      if (session !== generation.current) return;
       if (data.success) {
-        await fetchUser();
+        setUser((current) => current && ({ ...current, image: data.image }));
         toast.success(data.message);
         setImage(null);
         setPreviewUrl("");
@@ -76,6 +78,7 @@ const Sidebar = () => {
       <div className="group relative">
         <label htmlFor="image">
           <input
+            disabled={isUploading}
             type="file"
             id="image"
             accept="image/*"

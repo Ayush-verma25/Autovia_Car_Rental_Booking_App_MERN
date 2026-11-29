@@ -29,17 +29,17 @@ const ManageCars = () => {
     }
   }, [isOwner, fetchOwnerCars]);
 
-  const toggleAvailability = async (carId) => {
+  const toggleAvailability = async (carId, isAvailable) => {
     if (isLoading) return;
 
     setIsLoading(true);
     try {
-      const { data } = await axios.post("/api/owner/toggle-car", { carId });
+      const { data } = await axios.post("/api/owner/toggle-car", { carId, isAvailable });
       if (data.success) {
         toast.success(data.message);
         setCars((currentCars) =>
           currentCars.map((car) =>
-            car._id === carId ? { ...car, isAvailable: !car.isAvailable } : car,
+            car._id === carId ? { ...car, isAvailable: data.isAvailable } : car,
           ),
         );
       } else {
@@ -143,7 +143,7 @@ const ManageCars = () => {
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => toggleAvailability(car._id)}
+                        onClick={() => toggleAvailability(car._id, !car.isAvailable)}
                         disabled={isLoading}
                         className="flex h-9 w-9 items-center justify-center rounded-md hover:bg-gray-100 disabled:opacity-50"
                         aria-label={

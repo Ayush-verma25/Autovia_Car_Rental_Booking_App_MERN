@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 import { motion } from "motion/react";
 
 const Cars = () => {
-  const { cars, axios } = useAppContext();
+  const { cars, axios, setPickupDate, setReturnDate } = useAppContext();
   const [searchParams] = useSearchParams();
   const pickupLocation = searchParams.get("pickupLocation");
   const pickupDate = searchParams.get("pickupDate");
@@ -21,6 +21,11 @@ const Cars = () => {
     pickupDate: pickupDate || "",
     returnDate: returnDate || "",
   }).toString();
+
+  useEffect(() => {
+    setPickupDate(pickupDate || "");
+    setReturnDate(returnDate || "");
+  }, [pickupDate, returnDate, setPickupDate, setReturnDate]);
 
   useEffect(() => {
     if (!hasSearchData) return;

@@ -32,7 +32,7 @@ const NewsLetter = () => {
         transition={{ delay: 0.3, duration: 0.5 }}
         className="md:text-lg text-gray-500/70 pb-8"
       >
-        Suscribe to get the latest Offers, new Arrivels, deals and exclusive
+        Subscribe to get the latest Offers, new arrivals, deals and exclusive
         discounts!
       </motion.p>
       <motion.form

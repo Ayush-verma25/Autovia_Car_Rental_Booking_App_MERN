@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useState,
+  useRef,
 } from "react";
 import axios from "axios";
 import { toast } from "react-hot-toast";
@@ -17,7 +18,7 @@ export const AppProvider = ({ children }) => {
   const navigate = useNavigate();
   const currency = import.meta.env.VITE_CURRENCY;
 
-  const [token, setToken] = useState(() => localStorage.getItem("token"));
+  const [token, setTokenState] = useState(() => localStorage.getItem("token"));
   const [user, setUser] = useState(null);
   const [isOwner, setIsOwner] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
@@ -26,30 +27,39 @@ export const AppProvider = ({ children }) => {
 
   const [cars, setCars] = useState([]);
 
-  // Function to check if user islogged in
+  const generation = useRef(0);
+  const [authStatus, setAuthStatus] = useState(token ? "loading" : "anonymous");
+
+  const setToken = useCallback((nextToken) => {
+    generation.current++;
+    setTokenState(nextToken);
+    setUser(null);
+    setIsOwner(false);
+    setAuthStatus(nextToken ? "loading" : "anonymous");
+    axios.defaults.headers.common.Authorization = nextToken || "";
+  }, []);
+
   const fetchUser = useCallback(async () => {
+    const session = generation.current;
+    setAuthStatus("loading");
     try {
       const { data } = await axios.get("/api/user/data");
-      if (data.success) {
-        setUser(data.user);
-        setIsOwner(data.user.role === "owner");
-      } else {
-        localStorage.removeItem("token");
-        setToken(null);
-        setUser(null);
-        setIsOwner(false);
-        navigate("/");
-      }
+      if (generation.current !== session) return;
+      if (!data.success || !data.user) throw new Error(data.message || "Unable to load profile.");
+      setUser(data.user);
+      setIsOwner(data.user.role === "owner");
+      setAuthStatus("ready");
     } catch (error) {
+      if (generation.current !== session) return;
       if (error.response?.status === 401) {
         localStorage.removeItem("token");
         setToken(null);
-        setUser(null);
-        setIsOwner(false);
+      } else {
+        setAuthStatus("error");
       }
       toast.error(error.message);
     }
-  }, [navigate]);
+  }, [setToken]);
 
   // Function to fetch all cars from the server
   const fetchCars = useCallback(async () => {
@@ -69,9 +79,6 @@ export const AppProvider = ({ children }) => {
   const logout = async () => {
     localStorage.removeItem("token");
     setToken(null);
-    setUser(null);
-    setIsOwner(false);
-    axios.defaults.headers.common["Authorization"] = "";
     toast.success("You have been logged out!");
   };
 
@@ -97,6 +104,8 @@ export const AppProvider = ({ children }) => {
     isOwner,
     setIsOwner,
     fetchUser,
+    authStatus,
+    generation,
     showLogin,
     setShowLogin,
     logout,

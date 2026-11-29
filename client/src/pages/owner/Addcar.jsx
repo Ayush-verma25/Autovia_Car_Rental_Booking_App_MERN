@@ -130,6 +130,7 @@ const Addcar = () => {
               className="h-14 rounded cursor-pointer"
             />
             <input
+              disabled={isLoading}
               type="file"
               id="car-image"
               accept="image/*"
@@ -148,6 +149,7 @@ const Addcar = () => {
           <div className="flex flex-col w-full">
             <label htmlFor="brand">Brand</label>
             <input
+              disabled={isLoading}
               id="brand"
               type="text"
               placeholder="e.g. BMW, Mercedes, Audi..."
@@ -160,6 +162,7 @@ const Addcar = () => {
           <div className="flex flex-col w-full">
             <label htmlFor="model">Model</label>
             <input
+              disabled={isLoading}
               id="model"
               type="text"
               placeholder="e.g. X5, E-Class, M4..."
@@ -176,6 +179,7 @@ const Addcar = () => {
           <div className="flex flex-col w-full">
             <label htmlFor="year">Year</label>
             <input
+              disabled={isLoading}
               id="year"
               type="number"
               min="1886"
@@ -191,6 +195,7 @@ const Addcar = () => {
           <div className="flex flex-col w-full">
             <label htmlFor="pricePerDay">Daily Price ({currency})</label>
             <input
+              disabled={isLoading}
               id="pricePerDay"
               type="number"
               min="0.01"
@@ -206,6 +211,7 @@ const Addcar = () => {
           <div className="flex flex-col w-full">
             <label htmlFor="category">Category</label>
             <select
+              disabled={isLoading}
               id="category"
               required
               onChange={(e) => setCar({ ...car, category: e.target.value })}
@@ -228,6 +234,7 @@ const Addcar = () => {
           <div className="flex flex-col w-full">
             <label htmlFor="transmission">Transmission</label>
             <select
+              disabled={isLoading}
               id="transmission"
               required
               onChange={(e) => setCar({ ...car, transmission: e.target.value })}
@@ -245,6 +252,7 @@ const Addcar = () => {
           <div className="flex flex-col w-full">
             <label htmlFor="fuel_type">Fuel Type</label>
             <select
+              disabled={isLoading}
               id="fuel_type"
               required
               onChange={(e) => setCar({ ...car, fuel_type: e.target.value })}
@@ -263,6 +271,7 @@ const Addcar = () => {
           <div className="flex flex-col w-full">
             <label htmlFor="seating_capacity">Seating Capacity</label>
             <input
+              disabled={isLoading}
               id="seating_capacity"
               type="number"
               min="1"
@@ -282,6 +291,7 @@ const Addcar = () => {
         <div className="flex flex-col w-full">
           <label htmlFor="location">Location</label>
           <select
+            disabled={isLoading}
             id="location"
             required
             onChange={(e) => setCar({ ...car, location: e.target.value })}
@@ -300,6 +310,7 @@ const Addcar = () => {
         <div className="flex flex-col w-full">
           <label htmlFor="description">Description</label>
           <textarea
+            disabled={isLoading}
             id="description"
             placeholder="e.g. a Luxurious SUV with a spacious interior and powerfull engine."
             required

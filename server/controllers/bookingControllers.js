@@ -32,7 +32,7 @@ export const checkAvailablity = async (
   const query = Booking.find({
     car,
     pickupDate: { $lt: returnDate },
-    returnDate: { $gte: pickupDate },
+    returnDate: { $gt: pickupDate },
     status: { $in: ["pending", "confirmed"] },
   });
 
@@ -226,15 +226,15 @@ export const changeBookingStatus = async (req, res) => {
         .json({ success: false, message: "Unauthorized!" });
     }
 
-    if (booking.status === "cancelled" && status !== "cancelled") {
+    const filter = { _id: bookingId, owner: _id };
+    if (status !== "cancelled") filter.status = { $ne: "cancelled" };
+    const result = await Booking.updateOne(filter, { $set: { status } });
+    if (!result.matchedCount) {
       return res.status(409).json({
         success: false,
         message: "Cancelled bookings cannot be reactivated.",
       });
     }
-
-    booking.status = status;
-    await booking.save();
 
     return res.json({ success: true, message: "Status updated!" });
   } catch (error) {
