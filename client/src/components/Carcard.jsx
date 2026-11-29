@@ -22,8 +22,8 @@ const Carcard = ({ car }) => {
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
 
-        {car.isAvaliable && (
-          <p className="absolute top-4 left-4 bg-primary/90 text-white text-xs px-2.5 py-1 rounded-full">
+        {car.isAvailable && (
+          <p className="absolute top-4 left-4 z-10 rounded-full bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-md">
             Available Now
           </p>
         )}

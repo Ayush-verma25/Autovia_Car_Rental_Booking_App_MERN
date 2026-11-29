@@ -1,29 +1,66 @@
-import React from "react";
+import { useState } from "react";
+import { motion } from "motion/react";
+import toast from "react-hot-toast";
 
 const NewsLetter = () => {
+  const [email, setEmail] = useState("");
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    toast("Demo mode: your email address was not saved.");
+  };
+
   return (
-    <div className="flex flex-col items-center justify-center text-center space-y-2 max-md:px-4 my-10 mb-40">
-      <h1 className="md:text-4xl text-2xl font-semibold">Never Miss a Deal!</h1>
-      <p className="md:text-lg text-gray-500/70 pb-8">
-        Newsletter signups are currently unavailable.
-      </p>
-      <div className="flex items-center justify-between max-w-2xl w-full md:h-13 h-12">
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+      viewport={{ once: true, amount: 0.3 }}
+      className="flex flex-col items-center justify-center text-center space-y-2 max-md:px-4 my-10 mb-40"
+    >
+      <motion.h1
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.2, duration: 0.6 }}
+        className="md:text-4xl text-2xl font-semibold"
+      >
+        Never Miss a Deal!
+      </motion.h1>
+      <motion.p
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.5 }}
+        className="md:text-lg text-gray-500/70 pb-8"
+      >
+        Suscribe to get the latest Offers, new Arrivels, deals and exclusive
+        discounts!
+      </motion.p>
+      <motion.form
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.5 }}
+        onSubmit={handleSubmit}
+        className="flex h-12 w-full max-w-2xl items-center md:h-13"
+      >
         <input
-          className="border border-gray-300 rounded-md h-full border-r-0 outline-none w-full rounded-r-none px-3 text-gray-500"
+          className="h-full w-full rounded-l-md border border-r-0 border-gray-300 px-3 text-gray-700 outline-none focus-visible:border-primary"
           type="email"
+          name="email"
+          autoComplete="email"
           aria-label="Email address"
-          placeholder="Enter your email id"
-          disabled
+          placeholder="Enter your email address"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          required
         />
         <button
-          type="button"
-          disabled
-          className="md:px-12 px-8 h-full text-white bg-primary disabled:opacity-50 disabled:cursor-not-allowed rounded-md rounded-l-none"
+          type="submit"
+          className="h-full rounded-r-md bg-primary px-8 text-white transition-colors hover:bg-primary-dull focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:px-12"
         >
           Subscribe
         </button>
-      </div>
-    </div>
+      </motion.form>
+    </motion.div>
   );
 };
 

@@ -1,42 +1,56 @@
 import React from "react";
+import { useAppContext } from "../context/AppContext";
+import toast from "react-hot-toast";
 
-const Login = ({ setShowLogin }) => {
+const Login = () => {
+  const { setShowLogin, axios, setToken, navigate } = useAppContext();
+
   const dialogRef = React.useRef(null);
   const id = React.useId();
   const [state, setState] = React.useState("login");
   const [name, setName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
 
   React.useLayoutEffect(() => {
     const dialog = dialogRef.current;
-    dialog.showModal();
-    return () => dialog.close();
+    if (!dialog.open) dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, []);
 
   const closeDialog = () => {
-    dialogRef.current.close();
+    if (dialogRef.current?.open) dialogRef.current.close();
     setShowLogin(false);
   };
 
-  const onSubmitHandler = (event) => {
+  const onSubmitHandler = async (event) => {
     event.preventDefault();
-  };
+    if (isSubmitting) return;
 
-  const handleTab = (event) => {
-    if (event.key !== "Tab") return;
+    setIsSubmitting(true);
+    try {
+      const { data } = await axios.post(`/api/user/${state}`, {
+        name,
+        email: email.trim(),
+        password,
+      });
 
-    const controls = event.currentTarget.querySelectorAll(
-      "button:enabled, input:enabled",
-    );
-    const first = controls[0];
-    const last = controls[controls.length - 1];
-    if (event.shiftKey && event.target === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && event.target === last) {
-      event.preventDefault();
-      first.focus();
+      if (data.success) {
+        setToken(data.token);
+        localStorage.setItem("token", data.token);
+        axios.defaults.headers.common["Authorization"] = data.token;
+        setShowLogin(false);
+        navigate("/");
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -51,8 +65,7 @@ const Login = ({ setShowLogin }) => {
       onClick={(event) => {
         if (event.target === event.currentTarget) closeDialog();
       }}
-      onKeyDown={handleTab}
-      className="m-auto w-80 max-w-[calc(100%_-_2rem)] rounded-lg bg-white sm:w-88 text-sm text-gray-600 backdrop:bg-black/50"
+      className="m-auto w-80 max-w-[calc(100%-2rem)] rounded-lg bg-white sm:w-88 text-sm text-gray-600 backdrop:bg-black/50"
     >
       <form
         onSubmit={onSubmitHandler}
@@ -104,6 +117,7 @@ const Login = ({ setShowLogin }) => {
             placeholder="type here"
             className="border border-gray-200 rounded w-full p-2 mt-1 outline-primary"
             type="password"
+            minLength={state === "register" ? 8 : undefined}
             required
           />
         </div>
@@ -130,13 +144,16 @@ const Login = ({ setShowLogin }) => {
             </button>
           </p>
         )}
-        <p>Login and account creation are currently unavailable.</p>
         <button
           type="submit"
-          disabled
-          className="bg-primary text-white w-full py-2 rounded-md opacity-50 cursor-not-allowed"
+          disabled={isSubmitting}
+          className="bg-primary text-white w-full py-2 rounded-md disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {state === "register" ? "Create Account" : "Login"}
+          {isSubmitting
+            ? "Please wait..."
+            : state === "register"
+              ? "Create Account"
+              : "Login"}
         </button>
       </form>
     </dialog>

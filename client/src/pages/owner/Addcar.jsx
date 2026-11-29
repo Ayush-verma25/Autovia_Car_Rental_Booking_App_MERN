@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import Title from "../../components/owner/Title";
 import { assets } from "../../assets/assets";
+import { useAppContext } from "../../context/AppContext";
+import toast from "react-hot-toast";
 
 const Addcar = () => {
-  const currency = import.meta.env.VITE_CURRENCY;
+  const { currency, axios } = useAppContext();
 
+  const [image, setImage] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const previewUrlRef = useRef(null);
   const [car, setCar] = useState({
@@ -34,6 +37,10 @@ const Addcar = () => {
     event.target.value = "";
 
     if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      toast.error("Images must be 4 MB or smaller.");
+      return;
+    }
 
     if (previewUrlRef.current) {
       URL.revokeObjectURL(previewUrlRef.current);
@@ -41,10 +48,63 @@ const Addcar = () => {
 
     previewUrlRef.current = URL.createObjectURL(file);
     setImagePreview(previewUrlRef.current);
+    setImage(file);
   };
 
-  const onSubmitHandler = (e) => {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const onSubmitHandler = async (e) => {
     e.preventDefault();
+    if (isLoading) return null;
+    if (!image) {
+      toast.error("Please upload a picture of your car.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", image);
+      formData.append(
+        "carData",
+        JSON.stringify({
+          ...car,
+          year: Number(car.year),
+          pricePerDay: Number(car.pricePerDay),
+          seating_capacity: Number(car.seating_capacity),
+        }),
+      );
+
+      const { data } = await axios.post("/api/owner/add-car", formData);
+
+      if (data.success) {
+        toast.success(data.message);
+        setImage(null);
+        setImagePreview(null);
+        if (previewUrlRef.current) {
+          URL.revokeObjectURL(previewUrlRef.current);
+          previewUrlRef.current = null;
+        }
+        setCar({
+          brand: "",
+          model: "",
+          year: "",
+          pricePerDay: "",
+          category: "",
+          transmission: "",
+          fuel_type: "",
+          seating_capacity: 0,
+          location: "",
+          description: "",
+        });
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || error.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -79,7 +139,7 @@ const Addcar = () => {
             />
           </label>
           <p id="car-image-label" className="text-sm text-gray-500">
-            Upload a picture of your car.
+            Upload a picture of your car (up to 4 MB).
           </p>
         </div>
 
@@ -144,7 +204,7 @@ const Addcar = () => {
           </div>
 
           <div className="flex flex-col w-full">
-            <label>Category</label>
+            <label htmlFor="category">Category</label>
             <select
               id="category"
               required
@@ -249,13 +309,12 @@ const Addcar = () => {
           ></textarea>
         </div>
 
-        <p>Listing creation is currently unavailable.</p>
         <button
           type="submit"
-          disabled
-          className="px-4 py-2.5 bg-primary text-white rounded-md font-medium w-max opacity-50 cursor-not-allowed"
+          disabled={isLoading}
+          className="px-4 py-2.5 bg-primary text-white rounded-md font-medium w-max disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          List Your Car
+          {isLoading ? "Listing..." : "List Your Car"}
         </button>
       </form>
     </div>

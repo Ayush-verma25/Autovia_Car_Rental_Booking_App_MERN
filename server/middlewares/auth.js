@@ -2,19 +2,42 @@ import jwt from "jsonwebtoken";
 import User from "../models/User.js";
 
 export const protect = async (req, res, next) => {
-  const token = req.headers.authorization;
+  const authorization = req.headers.authorization;
+  const bearerToken =
+    typeof authorization === "string"
+      ? authorization.match(/^Bearer\s+(.+)$/i)?.[1]?.trim()
+      : null;
+  const token = bearerToken || authorization;
   if (!token) {
-    return res.json({ success: false, message: "not authorized!" });
+    return res
+      .status(401)
+      .json({ success: false, message: "not authorized!" });
   }
   try {
-    const userId = jwt.verify(token, process.env.JWT_SECRET);
+    const payload = jwt.verify(token, process.env.JWT_SECRET);
 
-    if (typeof userId !== "string" || !userId) {
-      return res.json({ success: false, message: "not authorized!" });
+    if (
+      typeof payload !== "object" ||
+      typeof payload.userId !== "string" ||
+      !payload.userId
+    ) {
+      return res
+        .status(401)
+        .json({ success: false, message: "not authorized!" });
     }
-    req.user = await User.findById(userId).select("-password");
+
+    const user = await User.findById(payload.userId).select("-password");
+    if (!user) {
+      return res
+        .status(401)
+        .json({ success: false, message: "not authorized!" });
+    }
+
+    req.user = user;
     next();
-  } catch (error) {
-    return res.json({ success: false, message: "not authorized!" });
+  } catch {
+    return res
+      .status(401)
+      .json({ success: false, message: "not authorized!" });
   }
 };
